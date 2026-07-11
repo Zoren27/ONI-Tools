@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Observed Oxygen Not Included radiation falloff, overlay rounding, and equal-mass planning formulas."
+    />
+    <title>Calculation Guide · ONI Radiation Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <main class="app-shell guide-shell">
+      <a class="back-link" href="index.html"><span aria-hidden="true">←</span> Back to calculator</a>
+
+      <header class="guide-hero">
+        <div>
+          <p class="eyebrow">OXYGEN NOT INCLUDED · REFERENCE</p>
+          <h1>How the calculator works</h1>
+          <p class="hero-copy">
+            Observed 5×5 falloff and displayed-overlay mass calculations for Solid Nuclear Waste source tiles.
+          </p>
+        </div>
+        <aside class="quick-formula" aria-label="Core calculation">
+          <p>Equal-mass core formula</p>
+          <code>R<sub>actual</sub> = 0.165 × M<sub>equal</sub> × F<sub>sum</sub></code>
+          <span>The overlay prediction is the actual result rounded to the nearest whole rad.</span>
+        </aside>
+      </header>
+
+      <nav class="guide-nav" aria-label="Calculation guide sections">
+        <a href="#assumptions">Assumptions</a>
+        <a href="#formulas">Formulas</a>
+        <a href="#falloff">Falloff</a>
+        <a href="#lookup">Lookup</a>
+        <a href="#worked-250">250-rad table</a>
+        <a href="#equal-mass">Equal mass</a>
+        <a href="#examples">Examples</a>
+      </nav>
+
+      <section id="assumptions" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">01 · FOUNDATION</p>
+          <h2>Assumptions and definitions</h2>
+        </div>
+        <ul class="guide-list">
+          <li>A Solid Nuclear Waste source tile emits 165 rads/cycle per 1000 kg at its own cell. This is 0.165 rads/cycle per kg at falloff multiplier 1.00.</li>
+          <li>The observed radiation source uses a fixed 5×5 falloff pattern centered on the source tile.</li>
+          <li>Observed testing indicates that surrounding tiles do not reduce this source aura, regardless of their element, mass, or radiation absorption factor.</li>
+          <li>The display formulas assume ONI rounds actual radiation to the nearest whole rad and source mass is planned to 0.1 kg precision.</li>
+          <li>Coordinates use <code>(dx, dy)</code>, where <code>(0,0)</code> is the source tile. For example, <code>(1,0)</code> is one tile right and <code>(-1,1)</code> is one tile left and one tile up.</li>
+        </ul>
+        <aside class="guide-callout">
+          <span>KEY OBSERVATION</span>
+          <p>
+            A displayed target of 250 rads at the center needs a practical minimum of
+            <strong>1,512.2 kg</strong>, not the exact-math 1,515.2 kg. The useful planning boundary is therefore
+            <code>D − 0.5</code> before rounding the required mass up to 0.1 kg.
+          </p>
+        </aside>
+      </section>
+
+      <section id="formulas" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">02 · MATH</p>
+          <h2>Core formulas</h2>
+        </div>
+        <dl class="definition-grid">
+          <div><dt>M</dt><dd>Mass of one Solid Nuclear Waste source tile in kg</dd></div>
+          <div><dt>F</dt><dd>Falloff multiplier for the target cell</dd></div>
+          <div><dt>D</dt><dd>Desired displayed rads/cycle</dd></div>
+          <div><dt>R<sub>actual</sub></dt><dd>Actual rads/cycle before overlay rounding</dd></div>
+        </dl>
+
+        <div class="formula-grid">
+          <article class="formula-card">
+            <span>Actual rads from a known mass</span>
+            <code>R<sub>actual</sub> = 0.165 × M × F</code>
+          </article>
+          <article class="formula-card">
+            <span>Exact mass for an exact value</span>
+            <code>M<sub>exact</sub> = D / (0.165 × F)</code>
+          </article>
+          <article class="formula-card accent-card">
+            <span>Minimum mass that displays D</span>
+            <code>M<sub>min</sub> = (D − 0.5) / (0.165 × F)</code>
+          </article>
+          <article class="formula-card">
+            <span>Upper display boundary — exclusive</span>
+            <code>M<sub>max</sub> = (D + 0.5) / (0.165 × F)</code>
+          </article>
+        </div>
+
+        <div class="example-strip">
+          <p>Why 1,512.2 kg displays 250 at the center</p>
+          <code>M<sub>min</sub> = ceil<sub>0.1</sub>(249.5 / 0.165) = 1,512.2 kg</code>
+          <code>0.165 × 1,512.2 = 249.513 actual rads → 250 displayed rads</code>
+        </div>
+      </section>
+
+      <section id="falloff" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">03 · 5×5 MASK</p>
+          <h2>Observed falloff pattern</h2>
+          <p>The center of each grid is the source tile at <code>(0,0)</code>.</p>
+        </div>
+        <div class="paired-tables">
+          <article>
+            <h3>Displayed rads at 1000 kg</h3>
+            <div class="guide-table-scroll">
+              <table class="matrix-table">
+                <thead><tr><th>dy\dx</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead>
+                <tbody>
+                  <tr><th>2</th><td>17</td><td>25</td><td>41</td><td>25</td><td>17</td></tr>
+                  <tr><th>1</th><td>25</td><td>83</td><td>124</td><td>83</td><td>25</td></tr>
+                  <tr><th>0</th><td>41</td><td>124</td><td class="matrix-center">165</td><td>124</td><td>41</td></tr>
+                  <tr><th>−1</th><td>25</td><td>83</td><td>124</td><td>83</td><td>25</td></tr>
+                  <tr><th>−2</th><td>17</td><td>25</td><td>41</td><td>25</td><td>17</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article>
+            <h3>Falloff multipliers</h3>
+            <div class="guide-table-scroll">
+              <table class="matrix-table">
+                <thead><tr><th>dy\dx</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead>
+                <tbody>
+                  <tr><th>2</th><td>0.10</td><td>0.15</td><td>0.25</td><td>0.15</td><td>0.10</td></tr>
+                  <tr><th>1</th><td>0.15</td><td>0.50</td><td>0.75</td><td>0.50</td><td>0.15</td></tr>
+                  <tr><th>0</th><td>0.25</td><td>0.75</td><td class="matrix-center">1.00</td><td>0.75</td><td>0.25</td></tr>
+                  <tr><th>−1</th><td>0.15</td><td>0.50</td><td>0.75</td><td>0.50</td><td>0.15</td></tr>
+                  <tr><th>−2</th><td>0.10</td><td>0.15</td><td>0.25</td><td>0.15</td><td>0.10</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="lookup" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">04 · LOOKUP</p>
+          <h2>Coordinate lookup and mass coefficients</h2>
+          <p>
+            Let <code>ax = abs(dx)</code> and <code>ay = abs(dy)</code>. Outside the 5×5 area, F = 0.
+            Inside it: center = 1.00; one cardinal step = 0.75; adjacent diagonal = 0.50;
+            two cardinal steps = 0.25; outer side = 0.15; outer corner = 0.10.
+          </p>
+        </div>
+        <div class="guide-table-scroll">
+          <table class="data-table coefficient-table">
+            <thead>
+              <tr>
+                <th>Cell type</th><th>Coordinates</th><th>F</th><th>Rads / kg</th><th>Kg / rad</th><th>Exact mass</th><th>Minimum displayed-D mass</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Center</td><td>(0,0)</td><td>1.00</td><td>0.16500</td><td>6.0606</td><td>D × 6.0606</td><td>ceil<sub>0.1</sub>((D − 0.5) × 6.0606)</td></tr>
+              <tr><td>Adjacent cardinal</td><td>(±1,0), (0,±1)</td><td>0.75</td><td>0.12375</td><td>8.0808</td><td>D × 8.0808</td><td>ceil<sub>0.1</sub>((D − 0.5) × 8.0808)</td></tr>
+              <tr><td>Adjacent diagonal</td><td>(±1,±1)</td><td>0.50</td><td>0.08250</td><td>12.1212</td><td>D × 12.1212</td><td>ceil<sub>0.1</sub>((D − 0.5) × 12.1212)</td></tr>
+              <tr><td>Distance-2 cardinal</td><td>(±2,0), (0,±2)</td><td>0.25</td><td>0.04125</td><td>24.2424</td><td>D × 24.2424</td><td>ceil<sub>0.1</sub>((D − 0.5) × 24.2424)</td></tr>
+              <tr><td>Outer side</td><td>(±2,±1), (±1,±2)</td><td>0.15</td><td>0.02475</td><td>40.4040</td><td>D × 40.4040</td><td>ceil<sub>0.1</sub>((D − 0.5) × 40.4040)</td></tr>
+              <tr><td>Outer corner</td><td>(±2,±2)</td><td>0.10</td><td>0.01650</td><td>60.6061</td><td>D × 60.6061</td><td>ceil<sub>0.1</sub>((D − 0.5) × 60.6061)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="worked-250" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">05 · WORKED TABLE</p>
+          <h2>Target display: 250 rads/cycle</h2>
+          <p>The minimum-mass column is the practical planning value when the overlay only needs to display 250.</p>
+        </div>
+        <div class="guide-table-scroll">
+          <table class="data-table worked-table">
+            <thead>
+              <tr><th>Cell type</th><th>F</th><th>Exact mass for actual 250</th><th>Minimum mass that displays 250</th><th>Highest 0.1 kg mass below upper boundary</th><th>Actual at minimum</th><th>Displayed</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Center <small>(0,0)</small></td><td>1.00</td><td>1,515.2 kg</td><td><strong>1,512.2 kg</strong></td><td>1,518.1 kg</td><td>249.513</td><td>250</td></tr>
+              <tr><td>Adjacent cardinal <small>(±1,0), (0,±1)</small></td><td>0.75</td><td>2,020.2 kg</td><td><strong>2,016.2 kg</strong></td><td>2,024.2 kg</td><td>249.505</td><td>250</td></tr>
+              <tr><td>Adjacent diagonal <small>(±1,±1)</small></td><td>0.50</td><td>3,030.3 kg</td><td><strong>3,024.3 kg</strong></td><td>3,036.3 kg</td><td>249.505</td><td>250</td></tr>
+              <tr><td>Distance-2 cardinal <small>(±2,0), (0,±2)</small></td><td>0.25</td><td>6,060.6 kg</td><td><strong>6,048.5 kg</strong></td><td>6,072.7 kg</td><td>249.501</td><td>250</td></tr>
+              <tr><td>Outer side <small>(±2,±1), (±1,±2)</small></td><td>0.15</td><td>10,101.0 kg</td><td><strong>10,080.9 kg</strong></td><td>10,121.2 kg</td><td>249.502</td><td>250</td></tr>
+              <tr><td>Outer corner <small>(±2,±2)</small></td><td>0.10</td><td>15,151.5 kg</td><td><strong>15,121.3 kg</strong></td><td>15,181.8 kg</td><td>249.501</td><td>250</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-title">Minimum source mass needed across the 5×5 mask</h3>
+        <div class="guide-table-scroll compact-matrix-wrap">
+          <table class="matrix-table mass-matrix">
+            <thead><tr><th>dy\dx</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead>
+            <tbody>
+              <tr><th>2</th><td>15,121.3 kg</td><td>10,080.9 kg</td><td>6,048.5 kg</td><td>10,080.9 kg</td><td>15,121.3 kg</td></tr>
+              <tr><th>1</th><td>10,080.9 kg</td><td>3,024.3 kg</td><td>2,016.2 kg</td><td>3,024.3 kg</td><td>10,080.9 kg</td></tr>
+              <tr><th>0</th><td>6,048.5 kg</td><td>2,016.2 kg</td><td class="matrix-center">1,512.2 kg</td><td>2,016.2 kg</td><td>6,048.5 kg</td></tr>
+              <tr><th>−1</th><td>10,080.9 kg</td><td>3,024.3 kg</td><td>2,016.2 kg</td><td>3,024.3 kg</td><td>10,080.9 kg</td></tr>
+              <tr><th>−2</th><td>15,121.3 kg</td><td>10,080.9 kg</td><td>6,048.5 kg</td><td>10,080.9 kg</td><td>15,121.3 kg</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">06 · GENERAL METHOD</p>
+          <h2>Using the formulas for any displayed value</h2>
+        </div>
+        <ol class="method-steps">
+          <li><span>1</span><div><strong>Choose a cell</strong><p>Identify its location relative to the source, such as (0,0), (1,0), or (2,1).</p></div></li>
+          <li><span>2</span><div><strong>Look up the multiplier</strong><p>Find F in the falloff grid or coordinate table.</p></div></li>
+          <li><span>3</span><div><strong>Choose the calculation</strong><p>Use <code>D / (0.165 × F)</code> for an exact actual value or the displayed-overlay boundary for planning.</p></div></li>
+          <li><span>4</span><div><strong>Round the planning mass</strong><p>Use <code>ceil<sub>0.1</sub>((D − 0.5) / (0.165 × F))</code>.</p></div></li>
+          <li><span>5</span><div><strong>Respect the upper boundary</strong><p>A small margin can be added, but the mass must stay below <code>(D + 0.5) / (0.165 × F)</code>.</p></div></li>
+        </ol>
+      </section>
+
+      <section id="equal-mass" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">07 · OVERLAPPING SOURCES</p>
+          <h2>Equal-mass layouts</h2>
+          <p>
+            When several selected source tiles affect the same target and each contains the same mass,
+            add the falloff multipliers before applying display rounding.
+          </p>
+        </div>
+        <div class="equal-mass-flow" aria-label="Equal mass calculation sequence">
+          <article><span>1</span><p>Add falloff</p><code>F<sub>sum</sub> = F₁ + F₂ + … + Fₙ</code></article>
+          <i aria-hidden="true">→</i>
+          <article><span>2</span><p>Find lower boundary</p><code>M<sub>min each</sub> = (D − 0.5) / (0.165 × F<sub>sum</sub>)</code></article>
+          <i aria-hidden="true">→</i>
+          <article><span>3</span><p>Round mass up</p><code>M<sub>recommended</sub> = ceil<sub>0.1</sub>(M<sub>min each</sub>)</code></article>
+        </div>
+        <div class="boundary-note">
+          <p><strong>Actual total:</strong> <code>R<sub>actual total</sub> = 0.165 × M<sub>equal</sub> × F<sub>sum</sub></code></p>
+          <p><strong>Exclusive upper boundary:</strong> <code>M<sub>max each</sub> = (D + 0.5) / (0.165 × F<sub>sum</sub>)</code></p>
+        </div>
+      </section>
+
+      <section id="examples" class="panel guide-section">
+        <div class="guide-section-heading">
+          <p class="step-label">08 · EXAMPLES</p>
+          <h2>Worked layouts</h2>
+        </div>
+        <div class="worked-examples">
+          <article>
+            <span class="example-tag">CENTER · 250 RADS</span>
+            <strong>1,512.2 kg</strong>
+            <p>F<sub>sum</sub> = 1.00 · one source tile</p>
+          </article>
+          <article>
+            <span class="example-tag">ALL 25 · 600 RADS</span>
+            <strong>422.5 kg each</strong>
+            <p>F<sub>sum</sub> = 8.60 · 10,562.5 kg total</p>
+          </article>
+          <article>
+            <span class="example-tag">4 CORNERS · 600 RADS</span>
+            <strong>9,083.4 kg each</strong>
+            <p>F<sub>sum</sub> = 0.40 · 36,333.6 kg total</p>
+          </article>
+        </div>
+        <p class="overlay-check">
+          The calculator finds actual rads first, then rounds to the nearest whole rad for the predicted overlay value.
+        </p>
+      </section>
+
+      <aside class="return-cta">
+        <div>
+          <p class="step-label">READY TO PLAN?</p>
+          <h2>Put the formulas to work</h2>
+          <p>Choose a target, arrange source tiles, and get the equal mass immediately.</p>
+        </div>
+        <a class="guide-button" href="index.html">Return to calculator <span aria-hidden="true">→</span></a>
+      </aside>
+    </main>
+  </body>
+</html>

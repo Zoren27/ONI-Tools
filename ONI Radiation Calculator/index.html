@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Plan equal-mass Solid Nuclear Waste tile layouts for the Oxygen Not Included radiation overlay."
+    />
+    <title>ONI Radiation Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">OXYGEN NOT INCLUDED · PLANNING TOOL</p>
+          <h1>Radiation tile planner</h1>
+          <p class="hero-copy">
+            Find the equal mass of Solid Nuclear Waste needed on each selected tile to make one
+            target cell show the chosen overlay value.
+          </p>
+        </div>
+        <aside class="hero-model" aria-label="Calculation model at a glance">
+          <div class="hero-model-heading">
+            <span aria-hidden="true">Σ</span>
+            <p>Model at a glance</p>
+          </div>
+          <code>0.165 × kg × Σ falloff</code>
+          <div class="hero-model-facts">
+            <span><strong>5×5</strong> source reach</span>
+            <span><strong>0.1 kg</strong> mass step</span>
+            <span><strong>Whole</strong> displayed rads</span>
+          </div>
+        </aside>
+      </header>
+
+      <div class="workspace">
+        <section class="panel planner-panel" aria-labelledby="grid-title">
+          <div class="section-heading">
+            <div>
+              <p class="step-label">01 · LAYOUT</p>
+              <h2 id="grid-title">Place sources around the target</h2>
+            </div>
+            <div class="legend" aria-label="Grid legend">
+              <span><i class="legend-swatch source-swatch">NW</i>Nuclear Waste</span>
+              <span><i class="legend-swatch target-swatch"></i>Target</span>
+            </div>
+          </div>
+
+          <p class="grid-help">
+            Click any tile to toggle Nuclear Waste. The center tile is always the target.
+          </p>
+
+          <div id="coordinate-grid" class="coordinate-grid" aria-label="5 by 5 radiation tile grid"></div>
+
+          <div class="presets" aria-labelledby="preset-title">
+            <p id="preset-title" class="field-label">Quick selections</p>
+            <div class="preset-buttons">
+              <button type="button" data-preset="wildMutant">Wild Planted Mutant</button>
+              <button type="button" data-preset="hangingMutant">Wild Planted Hanging Mutant</button>
+              <button type="button" data-preset="clear" class="quiet-button">Clear</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <div class="section-heading results-heading">
+            <div>
+              <p class="step-label">02 · TARGET</p>
+              <h2 id="results-title">Required mass</h2>
+            </div>
+            <label class="rads-input">
+              <span>Desired displayed rads</span>
+              <span class="input-wrap">
+                <input id="desired-rads" type="number" min="1" step="1" value="250" inputmode="numeric" />
+                <b>rads</b>
+              </span>
+            </label>
+          </div>
+
+          <div id="error-message" class="error-message" role="alert" hidden></div>
+
+          <div id="results-content">
+            <div class="answer-card">
+              <p>Put this much on every selected tile</p>
+              <strong id="recommended-mass">—</strong>
+              <span>kg per source tile</span>
+            </div>
+
+            <dl class="summary-grid">
+              <div><dt>Target cell</dt><dd id="target-coordinate">—</dd></div>
+              <div><dt>Selected sources</dt><dd id="source-count">—</dd></div>
+              <div><dt>Desired display</dt><dd id="desired-output">—</dd></div>
+              <div><dt>Multiplier sum</dt><dd id="multiplier-sum">—</dd></div>
+              <div><dt>Minimum each</dt><dd id="minimum-mass">—</dd></div>
+              <div><dt>Maximum each</dt><dd id="maximum-mass">—</dd></div>
+              <div><dt>Total recommended</dt><dd id="total-mass">—</dd></div>
+              <div><dt>Predicted actual</dt><dd id="actual-rads">—</dd></div>
+              <div class="overlay-result"><dt>Predicted overlay</dt><dd id="displayed-rads">—</dd></div>
+            </dl>
+            <p class="exclusive-note">Maximum mass is exclusive: stay below this value.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel preview-panel" aria-labelledby="preview-title">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">03 · SOURCE PREVIEW</p>
+            <h2 id="preview-title">Contribution by tile</h2>
+          </div>
+          <p class="table-total" id="table-total"></p>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Source</th>
+                <th scope="col">Offset from target</th>
+                <th scope="col">Falloff</th>
+                <th scope="col">Recommended mass</th>
+                <th scope="col">Contribution</th>
+              </tr>
+            </thead>
+            <tbody id="source-table-body"></tbody>
+          </table>
+        </div>
+        <p id="empty-table" class="empty-table" hidden>Select at least one source tile to see its contribution.</p>
+        <aside class="planning-note">
+          <span aria-hidden="true">i</span>
+          <p>
+            Different selected tiles can theoretically have different masses and still reach the same
+            displayed radiation value, but that creates many possible combinations. This calculator
+            intentionally solves the cleanest planning case: every selected source tile gets the same mass.
+          </p>
+        </aside>
+      </section>
+
+      <aside class="guide-cta" aria-labelledby="guide-cta-title">
+        <div class="guide-cta-copy">
+          <span class="guide-cta-icon" aria-hidden="true">ƒ</span>
+          <div>
+            <p class="step-label">CALCULATION REFERENCE</p>
+            <h2 id="guide-cta-title">Want to see how the numbers work?</h2>
+            <p>
+              Explore the observed falloff mask, overlay rounding boundaries, formulas, and worked examples.
+            </p>
+          </div>
+        </div>
+        <a class="guide-button" href="calculations.html">
+          Open calculation guide <span aria-hidden="true">→</span>
+        </a>
+      </aside>
+    </main>
+
+    <script src="calculator.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
